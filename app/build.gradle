@@ -1,0 +1,47 @@
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
+android {
+ namespace 'ir.catalan.v2'; compileSdk 34
+ defaultConfig { applicationId 'ir.catalan.v2'; minSdk 24; targetSdk 34; versionCode 5; versionName '1.4' }
+ // امضای انتشار: فایل keystore.properties را کنار settings.gradle بسازید
+ def keys = rootProject.file('keystore.properties')
+ if (keys.exists()) {
+  def p = new Properties(); keys.withInputStream { p.load(it) }
+  signingConfigs { release { storeFile rootProject.file(p.storeFile); storePassword p.storePassword; keyAlias p.keyAlias; keyPassword p.keyPassword } }
+  buildTypes { release { signingConfig signingConfigs.release } }
+ } else {
+  // بدون کلید شخصی، نسخهٔ release با کلید آزمایشی امضا می‌شود تا قابل نصب باشد
+  buildTypes { release { signingConfig signingConfigs.debug } }
+ }
+ // برای هر پردازنده یک APK کوچک‌تر، به‌علاوهٔ یک APK همه‌کاره
+ splits { abi { enable true; reset(); include 'arm64-v8a', 'armeabi-v7a'; universalApk true } }
+ // نام خوانا برای فایل‌های انتشار
+ applicationVariants.all { v -> v.outputs.all { o -> outputFileName = "CatalanV2-${v.versionName}-${o.getFilter('ABI') ?: 'universal'}.apk" } }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ kotlinOptions { jvmTarget = '17' }
+}
+dependencies { implementation files('libs/libv2ray.aar') }
+// نقشه یک بار دانلود و سبک می‌شود: فقط کد کشور و مختصات با دقت کافی برای صفحهٔ گوشی
+def world = file('src/main/assets/world50.json')
+if (!world.exists()) {
+ world.parentFile.mkdirs()
+ def raw = new groovy.json.JsonSlurper().parse(new URL('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson').openStream(), 'UTF-8')
+ def thin = { ring ->
+  def out = []
+  ring.each { c -> def v = [Math.round((c[0] as double) * 100) / 100d, Math.round((c[1] as double) * 100) / 100d]; if (out.isEmpty() || out[-1] != v) out << v }
+  out.size() >= 4 ? out : ring
+ }
+ def features = raw.features.collect { f ->
+  def g = f.geometry
+  def coords = g.type == 'Polygon' ? [thin(g.coordinates[0])] : g.coordinates.collect { [thin(it[0])] }
+  [properties: [ISO_A2_EH: f.properties.ISO_A2_EH], geometry: [type: g.type, coordinates: coords]]
+ }
+ world.setText(groovy.json.JsonOutput.toJson([features: features]), 'UTF-8')
+}
+def get = { String path, String url -> def f = file("src/main/assets/$path"); if (!f.exists()) { f.parentFile.mkdirs(); f.bytes = new URL(url).bytes } }
+// فونت استعداد
+['arabic','latin'].each { sub -> ['400','600','700','800'].each { w -> get("est-${sub}-${w}.woff2", "https://cdn.jsdelivr.net/fontsource/fonts/estedad@latest/${sub}-${w}-normal.woff2") } }
+// پرچم همهٔ کشورهای نقشه
+new groovy.json.JsonSlurper().parse(world, 'UTF-8').features*.properties*.ISO_A2_EH.unique().findAll { it ==~ /[A-Z]{2}/ && it != 'AQ' }.each {
+ def c = it.toLowerCase()
+ try { get("${c}.svg", "https://raw.githubusercontent.com/lipis/flag-icons/main/flags/4x3/${c}.svg") } catch (java.io.FileNotFoundException e) { logger.warn("no flag: $c") }
+}
