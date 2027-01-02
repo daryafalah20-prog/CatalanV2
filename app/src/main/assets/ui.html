@@ -70,7 +70,7 @@ button,input{font-family:V,sans-serif}
 [tabindex]:focus-visible{outline:2px solid var(--o);outline-offset:-2px}
 </style><main id="m"></main><nav id="nv"></nav><div id="sh"></div>
 <script>
-const P={chev:'M15 6l-6 6 6 6',check:'M5 12l5 5 9-10',more:'M5 12h.1M12 12h.1M19 12h.1',apps:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',back:'M9 5l7 7-7 7',ref:'M20 11a8 8 0 0 0-14-5L4 8m0-5v5h5M4 13a8 8 0 0 0 14 5l2-2m0 5v-5h-5',set:'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4',plus:'M12 5v14M5 12h14',bolt:'M13 2L5 14h6l-1 8 9-13h-6z',clip:'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h6',link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',file:'M6 3h9l4 4v14H6zM14 3v5h5',warn:'M12 3L2 21h20zM12 10v5M12 18v.1',info:'M12 3a9 9 0 1 0 .1 0M12 11v6M12 7v.1'};
+const P={qr:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z',img:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v.1',chev:'M15 6l-6 6 6 6',check:'M5 12l5 5 9-10',more:'M5 12h.1M12 12h.1M19 12h.1',apps:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',back:'M9 5l7 7-7 7',ref:'M20 11a8 8 0 0 0-14-5L4 8m0-5v5h5M4 13a8 8 0 0 0 14 5l2-2m0 5v-5h-5',set:'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4',plus:'M12 5v14M5 12h14',bolt:'M13 2L5 14h6l-1 8 9-13h-6z',clip:'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h6',link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',file:'M6 3h9l4 4v14H6zM14 3v5h5',warn:'M12 3L2 21h20zM12 10v5M12 18v.1',info:'M12 3a9 9 0 1 0 .1 0M12 11v6M12 7v.1'};
 // آیکون‌های توپر نوار پایین
 const TAB={bolt:'M13.6 1.6L4.4 13.2a.7.7 0 0 0 .55 1.14H10l-1.2 7.4c-.12.75.82 1.16 1.3.57l9.3-11.6a.7.7 0 0 0-.55-1.14H14l1-7.4c.1-.75-.92-1.160-1.4-.57z',plus:'M1.5 12a10.5 10.5 0 1 0 21.0 0a10.5 10.5 0 1 0 -21.0 0zM11 7v4H7v2h4v4h2v-4h4v-2h-4V7z',set:'M20.11 9.83L22.86 10.28L22.86 13.72L20.11 14.17L19.27 16.20L20.90 18.47L18.47 20.90L16.20 19.27L14.17 20.11L13.72 22.86L10.28 22.86L9.83 20.11L7.80 19.27L5.53 20.90L3.10 18.47L4.73 16.20L3.89 14.17L1.14 13.72L1.14 10.28L3.89 9.83L4.73 7.80L3.10 5.53L5.53 3.10L7.80 4.73L9.83 3.89L10.28 1.14L13.72 1.14L14.17 3.89L16.20 4.73L18.47 3.10L20.90 5.53L19.27 7.80zM8.4 12a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0z'};
 const TI=n=>`<svg class="ti" viewBox="0 0 24 24"><path fill-rule="evenodd" d="${TAB[n]}"/></svg>`;
@@ -106,12 +106,12 @@ function center(k){const m=world[k]&&world[k].main;return m?[m.x+m.w/2,m.y+m.h/2
 function frame(k){const m=world[k]&&world[k].main,r=(cv.clientWidth||340)/(cv.clientHeight||300);
  return[...center(k),Math.max(m?m.w*1.3:0,m?m.h*1.45*r:0,24)]}
 // حرکت دوربین به روش van Wijk: اول دور می‌شود، جابه‌جا می‌شود و دوباره نزدیک می‌شود
-function path(a,b){const R=1.35,dx=b[0]-a[0],dy=b[1]-a[1],D=Math.hypot(dx,dy),w0=a[2],w1=b[2];
+function path(a,b){const R=.75,dx=b[0]-a[0],dy=b[1]-a[1],D=Math.hypot(dx,dy),w0=a[2],w1=b[2];
  if(D<.01)return t=>[b[0],b[1],w0*Math.pow(w1/w0,t),t];
  const q=s=>(w1*w1-w0*w0+s*R**4*D*D)/(2*(s>0?w0:w1)*R*R*D),r=v=>Math.log(Math.sqrt(v*v+1)-v),r0=r(q(1)),r1=r(q(-1)),L=(r1-r0)/R;
  return t=>{const s=t*L,u=w0/(R*R*D)*(Math.cosh(r0)*Math.tanh(R*s+r0)-Math.sinh(r0));return[a[0]+u*dx,a[1]+u*dy,w0*Math.cosh(r0)/Math.cosh(R*s+r0),u]}}
 function travel(k){
- dest=k;focus=0;legs=[{f:path(cam,frame(k)),ms:1200,fly:1}];flag(k);moving=true;
+ dest=k;focus=0;legs=[{f:path(cam,frame(k)),ms:800,fly:1}];flag(k);moving=true;
  leg0=0;pulse=0;colors();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}
 function step(now){const l=legs[0];
  if(!l){pulse=Math.min(1,(now-leg0)/650);paint();if(pulse<1)raf=requestAnimationFrame(step);else pulse=0;return}
@@ -183,7 +183,7 @@ function route(now){const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(devicePi
  dot(b,7,'#fff');dot(b,4.5,'#30d158');dot(a,4,'#fff')}
 let liveEnd=0,drawn=0,liveKey='';
 function live(now){if(!S.on||!box.isConnected||still||document.hidden){fxRaf=0;return}
- if(!moving&&now-drawn>=32){drawn=now;route(now)}
+ if(!moving&&now-drawn>=15){drawn=now;route(now)}
  if(now<liveEnd||moving)fxRaf=requestAnimationFrame(live);else fxRaf=0}
 function wake(){liveEnd=performance.now()+5000;if(S.on&&!still&&!fxRaf)fxRaf=requestAnimationFrame(live)}
 // بعد از هر رندر صفحه، نقشه سر جایش برمی‌گردد
@@ -209,7 +209,6 @@ function subsMenu(){const L=JSON.parse(app.subList());
   sheet(`<div class="card"><b>${name(u)}</b><div class="dim">این اشتراک و سرورهایش حذف می‌شوند.</div></div><div class="btn off" id="del">حذف اشتراک</div>`);
   document.getElementById('del').onclick=()=>{close_();app.removeSub(u)}})}
 const irRow=()=>`<div class="card row" role="switch" aria-checked="${S.ir}" onclick="app.irDirect(${!S.ir})"><span class="tile" style="background:#30b0c7">${I('link',19)}</span><b class="grow">سایت‌های ایرانی مستقیم</b><span class="sw ${S.ir?'on':''}"></span></div>`;
-const smartRow=()=>{const on=S.smart!==false;return `<div class="card row" role="switch" aria-checked="${on}" onclick="app.smart(${!on})"><span class="tile" style="background:#af52de">${I('set',19)}</span><b class="grow">انتخاب هوشمند سرور</b><span class="sw ${on?'on':''}"></span></div>`};
 function deadMenu(){sheet(`<div class="card"><b>سرورهای بی‌پاسخ حذف شوند؟</b><div class="dim">بر اساس آخرین تست پینگ. سرورهای اشتراک با به‌روزرسانی بعدی برمی‌گردند.</div></div><div class="btn off" id="dead">حذف</div>`);
  document.getElementById('dead').onclick=()=>{close_();app.removeDead()}}
 let appsDirty=false;
@@ -219,7 +218,7 @@ function appsMenu(){const L=JSON.parse(app.apps());appsDirty=false;
 function about(){sheet(`<div class="card" style="text-align:right;line-height:2"><b>حریم خصوصی</b><div class="dim">برنامه حساب کاربری، تبلیغ یا ابزار آمارگیری ندارد. لینک‌ها و تنظیمات روی همین گوشی ذخیره می‌شوند. ترافیک از سروری می‌گذرد که خودتان اضافه کرده‌اید. تست پینگ به gstatic.com و تست سرعت به speed.cloudflare.com وصل می‌شود.</div><b>مجوزهای متن‌باز</b><div class="dim" dir="ltr" style="text-align:left">Xray-core (MPL-2.0)<br>AndroidLibXrayLite (LGPL-3.0)<br>Estedad font (OFL-1.1)<br>flag-icons (MIT)<br>Natural Earth (public domain)</div></div>`)}
 function back(){if(sh.innerHTML){close_();return true}if(view!='home'){go('home');return true}return false}
 addEventListener('resize',()=>{if(cam&&!moving)cam=frame(dest);paint()});
-const item=(ic,t,a)=>`<div class="card row" onclick="${a}"><span class="tile" style="background:${({link:'#0a84ff',file:'#5856d6',ref:'#30b158',apps:'#ff375f',set:'#8e8e93',moon:'#5e5ce6'})[ic]||'#ff7a00'}">${I(ic,19)}</span><b class="grow">${t}</b><span class="dim">${I('chev',18)}</span></div>`;
+const item=(ic,t,a)=>`<div class="card row" onclick="${a}"><span class="tile" style="background:${({qr:'#ff7a00',img:'#af52de',link:'#0a84ff',file:'#5856d6',ref:'#30b158',apps:'#ff375f',set:'#8e8e93',moon:'#5e5ce6'})[ic]||'#ff7a00'}">${I(ic,19)}</span><b class="grow">${t}</b><span class="dim">${I('chev',18)}</span></div>`;
 // ایموجی پرچم داخل متن با تصویر پرچم عوض می‌شود؛ LRM ترتیب متن را مثل خود ایموجی نگه می‌دارد
 const flags=t=>esc(t).replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu,e=>{const k=[...e].map(c=>String.fromCharCode(c.codePointAt(0)-0x1F1E6+97)).join('');
  return `\u200E<img class="ef" alt="${e}" src="${k=='ir'?'ir.jpg':k+'.svg'}" onerror="this.replaceWith(this.alt)">\u200E`});
@@ -231,11 +230,11 @@ function draw(){
  const logo='<div class="row" dir="ltr"><img src="logo.png" width="34"><h2 class="grow" style="text-align:left">Catalan<span class="g">V2</span></h2>';
  if(S.busy)h=`<div class="ring"><img src="logo.png" width="80"></div><h2>${S.busy}</h2>`;
  else if(S.err)h=errView(S.err);
- else if(view=='add')h=`<div class="title">افزودن سرور</div><p class="dim" style="text-align:right">لینک سرور را کپی کنید و دکمهٔ زیر را بزنید.</p><div class="btn" onclick="app.clip()">خواندن از کلیپ‌بورد</div><div class="card group">`+item('link','لینک اشتراک','askSub()')+item('file','فایل کانفیگ','app.file()')+'</div>';
- else if(view=='set')h=`<div class="title">تنظیمات</div><div class="card group">`+item('ref','به‌روزرسانی اشتراک','app.refresh()')+irRow()+smartRow()+item('set','حذف سرورهای بی‌پاسخ','deadMenu()')+item('apps','برنامه‌های خارج از VPN','appsMenu()')+item('link','حذف اشتراک','subsMenu()')+item('file','ذخیرهٔ سرورها در فایل','app.exportFile()')+item('clip','کپی همهٔ سرورها','app.exportClip()')+item('file','وارد کردن از فایل','app.file()')+item('set','تنظیمات VPN گوشی','app.system()')+item('set','بهینه‌سازی باتری','app.battery()')+item('moon','ظاهر: '+MODES[mode()],'themeMenu()')+'</div><p class="dim tap" onclick="about()">CatalanV2، نسخهٔ ۱٫۳، هستهٔ Xray · حریم خصوصی و مجوزها</p>';
+ else if(view=='add')h=`<div class="title">افزودن سرور</div><p class="dim" style="text-align:right">لینک سرور را کپی کنید و دکمهٔ زیر را بزنید.</p><div class="btn" onclick="app.clip()">خواندن از کلیپ‌بورد</div><div class="card group">`+item('qr','اسکن QR با دوربین','app.scan()')+item('img','خواندن QR از تصویر','app.qrImage()')+item('link','لینک اشتراک','askSub()')+item('file','فایل کانفیگ','app.file()')+'</div>';
+ else if(view=='set')h=`<div class="title">تنظیمات</div><div class="card group">`+item('ref','به‌روزرسانی اشتراک','app.refresh()')+irRow()+item('set','حذف سرورهای بی‌پاسخ','deadMenu()')+item('apps','برنامه‌های خارج از VPN','appsMenu()')+item('link','حذف اشتراک','subsMenu()')+item('file','ذخیرهٔ سرورها در فایل','app.exportFile()')+item('clip','کپی همهٔ سرورها','app.exportClip()')+item('file','وارد کردن از فایل','app.file()')+item('set','تنظیمات VPN گوشی','app.system()')+item('set','بهینه‌سازی باتری','app.battery()')+item('moon','ظاهر: '+MODES[mode()],'themeMenu()')+'</div><p class="dim tap" onclick="about()">CatalanV2، نسخهٔ ۱٫۳، هستهٔ Xray · حریم خصوصی و مجوزها</p>';
  else if(S.boot)h=logo+'</div>';
- else if(!S.list.length)h=logo+`</div><div id="slot"></div><h2>هنوز سروری ندارید</h2><div class="btn" onclick="go('add')">افزودن سرور</div>`;
- else h=logo+`<span class="tap g" onclick="app.refresh()">${I('ref')}</span></div><div class="cols"><div class="col"><div id="slot"></div>
+ else if(!S.list.length)h=logo+`<span class="tap g" role="button" aria-label="افزودن با QR" onclick="app.scan()">${I('qr')}</span></div><div id="slot"></div><h2>هنوز سروری ندارید</h2><div class="btn" onclick="go('add')">افزودن سرور</div>`;
+ else h=logo+`<span class="tap g" role="button" aria-label="افزودن با QR" onclick="app.scan()">${I('qr')}</span><span class="tap g" onclick="app.refresh()">${I('ref')}</span></div><div class="cols"><div class="col"><div id="slot"></div>
  ${statusCard(c)}
  ${powerButton()}</div><div class="col side">
  <div class="row"><h2 class="grow">سرورها</h2><span class="g tap" onclick="app.best()">سریع‌ترین</span><span class="g tap" onclick="app.ping()">تست پینگ</span></div><div class="list">${S.list.map((s,i)=>(s.g&&s.g!=S.list[i-1]?.g?`<div class="dim" style="padding:10px 6px 0;font-weight:700"><bdi>${esc(s.g)}</bdi> (${S.list.filter(x=>x.g==s.g).length})</div>`:'')+server(s)).join('')}</div></div></div>`;
@@ -327,12 +326,14 @@ function layer(k,W,H,f,px){const c=document.createElement('canvas');c.width=px;c
   cx.strokeStyle='#ff8a00';for(const[w,a]of[[18,.12],[10,.22]]){cx.globalAlpha=a;cx.lineWidth=w/u;cx.stroke(hit.all)}cx.globalAlpha=1;shape(hit,u);line(hit.all,edge,1.3,u)}
  cx=old;return{c,l,t,w:k[2],h:c.height/s}}
 window.mapLayer=layer;
+window.mapShot=k=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);const h=k[2]*cv.height/cv.width;return{c,l:k[0]-k[2]/2,t:k[1]-h/2,w:k[2],h}};
 const t0=travel;travel=function(k){const from=cam.slice();t0(k);const W=cv.clientWidth,H=cv.clientHeight;lay=null;if(!W)return;
  let a=1e9,b=1e9,x=-1e9,y=-1e9;for(let i=0;i<=20;i++){const v=legs[0].f(i/20),h=v[2]*H/W;a=Math.min(a,v[0]-v[2]/2);x=Math.max(x,v[0]+v[2]/2);b=Math.min(b,v[1]-h/2);y=Math.max(y,v[1]+h/2)}
  const d=Math.min(devicePixelRatio||1,1.5),px=Math.round(W*d);
- lay={wide:layer([(a+x)/2,(b+y)/2,x-a],x-a,y-b,0,Math.min(2048,px*2)),from:layer(from,W,H,0,px),to:layer(frame(k),W,H,1,px)}};
+ lay={wide:layer([(a+x)/2,(b+y)/2,x-a],x-a,y-b,0,Math.min(2048,px*2)),from:mapShot(from),to:layer(frame(k),W,H,1,px)}};
 const p0=paint;paint=function(){
  if(pulse){route(performance.now());return}
+ if(!moving&&lay&&Math.abs(cam[2]-lay.to.w)+Math.abs(cam[0]-lay.to.l-lay.to.w/2)<.01){cx.setTransform(1,0,0,1,0,0);cx.drawImage(lay.to.c,0,0,cv.width,cv.height);lay=null;route(performance.now());return}
  if(!moving||!lay){p0();return}
  const s=cv.width/cam[2],l=cam[0]-cam[2]/2,t=cam[1]-cv.height/s/2;
  cx.setTransform(1,0,0,1,0,0);const g=cx.createRadialGradient(cv.width/2,cv.height/2,0,cv.width/2,cv.height/2,Math.hypot(cv.width,cv.height)*.6);g.addColorStop(0,sea);g.addColorStop(1,sea2);cx.fillStyle=g;cx.fillRect(0,0,cv.width,cv.height);
@@ -342,7 +343,7 @@ const p0=paint;paint=function(){
 </script>
 <script>
 // تا وقتی ساختار صفحه عوض نشده، دوباره ساخته نمی‌شود (جلوی فلیکر)
-(()=>{let sig;const up=update;update=s=>{const k=JSON.stringify([s.on,s.phase,s.busy,s.err,s.smart,view,s.list.map(x=>[x.id,x.name,x.sel,x.code,x.fa,x.g]),s.ir,s.boot]);
+(()=>{let sig;const up=update;update=s=>{const k=JSON.stringify([s.on,s.phase,s.busy,s.err,view,s.list.map(x=>[x.id,x.name,x.sel,x.code,x.fa,x.g]),s.ir,s.boot]);
  if(k==sig&&!s.busy&&!s.err){const E=m.querySelectorAll('.side .list>.card .ms');
   if(view!='home'){S=s;return}
   if(E.length==s.list.length){s.list.forEach((x,i)=>{if(x.ms==S.list[i].ms)return;E[i].className='ms '+(x.ms>=0?'ok':x.ms==-2?'':'no')+(x.ms==-2?'':' pop');E[i].innerHTML=x.ms==-2?I('more',18):x.ms<0?'قطع':x.ms+' ms'});S=s;return}}
@@ -554,7 +555,7 @@ draw();
 </script>
 
 <style>
-.trip canvas:not(.fx){touch-action:pan-y}
+.trip canvas{object-fit:cover}.trip canvas:not(.fx){touch-action:pan-y}
 .trip.full{position:fixed!important;inset:0;z-index:4;margin:0!important;border-radius:0!important;height:auto!important}
 .trip.full canvas,main .trip.full canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-height:0!important;touch-action:none}
 .trip.full:after{display:none}
@@ -577,9 +578,13 @@ function begin(){
  if(lay)return;cancelAnimationFrame(raf);moving=false;legs=[];pulse=0;focus=1;colors();
  const[W,H]=size(),d=Math.min(devicePixelRatio||1,1.5),px=Math.round(W*d);
  // دو عکس آماده؛ در طول حرکت فقط همین‌ها جابه‌جا می‌شوند تا روان بماند
- lay={wide:mapLayer([cam[0],cam[1],Math.min(900,cam[2]*3)],W,H,0,Math.min(2048,px*2)),near:mapLayer(cam.slice(),W,H,1,px)}}
+ lay={near:mapShot(cam),wide:cache&&cache.key==cacheKey()?cache.wide:wide()}}
+let cache=null,idle=0;
+const cacheKey=()=>[...cam,dest,...have,cv.width,cv.height,document.documentElement.className,Object.values(imgs).filter(Boolean).length].join();
+function wide(){const[W,H]=size(),px=Math.round(W*Math.min(devicePixelRatio||1,1.5));return mapLayer([cam[0],cam[1],Math.min(900,cam[2]*3)],W,H,0,Math.min(2048,px*2))}
+function prepare(){clearTimeout(idle);idle=setTimeout(()=>{if(!cam||moving||lay||pts.size||!cv.clientWidth)return;const key=cacheKey();if(!cache||cache.key!=key)cache={key,wide:wide()}},900)}
 const p0=paint;paint=function(){
- if(!lay){p0();return}
+ if(!lay){p0();if(!moving)prepare();return}
  const s=cv.width/cam[2],l=cam[0]-cam[2]/2,t=cam[1]-cv.height/s/2;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle=sea2;cx.fillRect(0,0,cv.width,cv.height);
  for(const n of[lay.wide,lay.near])cx.drawImage(n.c,(n.l-l)*s,(n.t-t)*s,n.w*s,n.h*s);
@@ -593,7 +598,7 @@ function zoom(f,px,py){
  cam[0]=wx+(cam[0]-wx)*k;cam[1]=wy+(cam[1]-wy)*k;clamp();moved()}
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 box.addEventListener('pointerdown',e=>{if(!cam||!world||e.target.closest('.ctl'))return;
- pts.set(e.pointerId,local(e));if(pts.size==1){start=local(e);wasDrag=false}else wasDrag=true});
+ clearTimeout(settle);clearTimeout(idle);pts.set(e.pointerId,local(e));if(pts.size==1){start=local(e);wasDrag=false}else wasDrag=true});
 box.addEventListener('pointermove',e=>{
  const prev=pts.get(e.pointerId);if(!prev)return;const p=local(e);
  if(!wasDrag&&Math.hypot(p[0]-start[0],p[1]-start[1])<8)return;
@@ -605,7 +610,7 @@ box.addEventListener('pointermove',e=>{
  else{cam[0]-=(p[0]-prev[0])/s;cam[1]-=(p[1]-prev[1])/s;clamp();moved()}
  schedule()});
 const up=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)return;
- if(e.type=='pointerup'&&!wasDrag&&!moving)tap(local(e));else end()};
+ if(e.type=='pointerup'&&!wasDrag&&!moving){end();tap(local(e))}else settle=setTimeout(end,180)};
 box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
 function hit([px,py]){
  const[W,H]=size(),s=W/cam[2],wx=cam[0]+(px-W/2)/s,wy=cam[1]+(py-H/2)/s;
@@ -622,7 +627,10 @@ function tap(p){
  sh.querySelectorAll('.list>.card').forEach(e=>e.addEventListener('click',ev=>{if(!ev.target.closest('.more'))close_()}))}
 function recenter(){end();box.classList.remove('moved');travel(dest);wake()}
 function full(v){end();box.classList.toggle('full',v);nv.style.visibility=v?'hidden':'';box.classList.remove('moved');
- requestAnimationFrame(()=>{cam=frame(dest);paint();wake()})}
+ cam=frame(dest);paint();wake()}
+// حرکت خودکار، ژست نیمه‌کاره را می‌بندد؛ تغییر اندازه همان لحظه دوباره کشیده می‌شود
+const t1=travel;travel=k=>{clearTimeout(settle);lay=null;t1(k)};
+if(window.ResizeObserver)new ResizeObserver(()=>{if(cam&&world&&cv.clientWidth){clearTimeout(settle);lay=null;paint()}}).observe(cv);
 ctl.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!cam||!world)return;
  if(a=='full')full(!box.classList.contains('full'));else if(a=='re')recenter();
  else{begin();const[W,H]=size();zoom(a=='in'?1.5:1/1.5,W/2,H/2);schedule();clearTimeout(settle);settle=setTimeout(end,250)}});

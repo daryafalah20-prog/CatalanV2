@@ -6,7 +6,7 @@ fun fetchSubscription(u: String): List<String> {
     fun get(proxy: java.net.Proxy): String {
         val c = URL(u).openConnection(proxy)
         c.connectTimeout = 10000; c.readTimeout = 10000
-        c.setRequestProperty("User-Agent", "CatalanV2/1.4 (Android)")
+        c.setRequestProperty("User-Agent", "CatalanV2/1.5 (Android)")
         val code = (c as java.net.HttpURLConnection).responseCode
         if (code !in 200..299) error("خطای HTTP $code")
         return c.getInputStream().bufferedReader().readText()

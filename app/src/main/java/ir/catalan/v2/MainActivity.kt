@@ -1,4 +1,11 @@
 package ir.catalan.v2
+import android.graphics.BitmapFactory
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.integration.android.IntentIntegrator
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -31,7 +38,6 @@ class MainActivity : Activity() {
     private var round = 0
     private var updating = false
     private var shown = false
-    private var testing = false
     // یک صف مشترک: هیچ‌وقت بیشتر از ۴ تست همزمان اجرا نمی‌شود
     private val pool = Executors.newFixedThreadPool(4)
     private var jobs = listOf<Future<*>>()
@@ -73,7 +79,7 @@ class MainActivity : Activity() {
             val n = nameOf(l); val c = countryOf(n)
             list.put(JSONObject().put("id", idOf(l)).put("name", n).put("code", c?.code ?: "").put("fa", c?.fa ?: "").put("ms", pings[l] ?: -2L).put("sel", l == selected).put("g", title))
         }
-        val s = JSONObject().put("ir", prefs.getBoolean("irDirect", true)).put("list", list).put("on", Vpn.active != null).put("busy", if (busy == CONNECTING) "" else busy).put("phase", if (busy == CONNECTING) "connecting" else Vpn.phase).put("err", error).put("smart", prefs.getBoolean("smart", true))
+        val s = JSONObject().put("ir", prefs.getBoolean("irDirect", true)).put("list", list).put("on", Vpn.active != null).put("busy", if (busy == CONNECTING) "" else busy).put("phase", if (busy == CONNECTING) "connecting" else Vpn.phase).put("err", error)
         web.evaluateJavascript("update($s)", null)
     }
     // نتیجه‌های پینگ دسته‌ای به صفحه فرستاده می‌شوند
@@ -128,7 +134,6 @@ class MainActivity : Activity() {
         @JavascriptInterface fun dismiss() = ui { idle() }
         @JavascriptInterface fun best() = ui { this@MainActivity.best() }
         @JavascriptInterface fun removeDead() = ui { this@MainActivity.removeDead() }
-        @JavascriptInterface fun smart(v: Boolean) = ui { prefs.edit().putBoolean("smart", v).apply(); push() }
         @JavascriptInterface fun ping() = ui { this@MainActivity.ping() }
         @JavascriptInterface fun refresh() = ui { this@MainActivity.refresh() }
         @JavascriptInterface fun exportFile() = ui { this@MainActivity.exportFile() }
@@ -143,6 +148,11 @@ class MainActivity : Activity() {
                 .onFailure { alert("تنظیمات باتری باز نشد", "از تنظیمات گوشی، بخش باتری را باز کنید") }
         }
         @JavascriptInterface fun system() = ui { startActivity(Intent("android.settings.VPN_SETTINGS")) }
+        @JavascriptInterface fun scan() = ui {
+            IntentIntegrator(this@MainActivity).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
+                .setPrompt("کد QR سرور یا اشتراک را داخل کادر بگیرید").setBeepEnabled(false).setOrientationLocked(false).initiateScan()
+        }
+        @JavascriptInterface fun qrImage() = ui { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 5) }
         @JavascriptInterface fun file() = ui { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 2) }
     }
 
@@ -184,7 +194,7 @@ class MainActivity : Activity() {
         Vpn.phaseChanged = { push() }
         lastRead = null
         // نتیجهٔ اتصالی که وقتی صفحه بسته بود تمام شده
-        if (busy == CONNECTING && !testing && !Vpn.pending) { busy = ""; error = Vpn.lastError ?: "" }
+        if (busy == CONNECTING && !Vpn.pending) { busy = ""; error = Vpn.lastError ?: "" }
         push(); web.removeCallbacks(tick); web.post(tick)
     }
     override fun onPause() {
@@ -279,7 +289,25 @@ class MainActivity : Activity() {
     private fun fromClipboard() {
         val t = getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
         if (t.isNullOrEmpty()) return alert("کلیپ‌بورد خالی است", "اول لینک کانفیگ را کپی کنید")
-        if (t.startsWith("http")) addSub(t) else import(t)
+        fromText(t)
+    }
+    private fun fromText(t: String) { if (t.startsWith("http")) addSub(t) else import(t) }
+    // تصویر بزرگ کوچک می‌شود تا حافظه پر نشود
+    private fun readQrImage(uri: android.net.Uri) {
+        thread {
+            val text = runCatching {
+                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }
+                o.inSampleSize = 1
+                while (maxOf(o.outWidth, o.outHeight) / o.inSampleSize > 2000) o.inSampleSize *= 2
+                o.inJustDecodeBounds = false
+                val b = contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }!!
+                val px = IntArray(b.width * b.height)
+                b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
+                MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(b.width, b.height, px))), mapOf(DecodeHintType.TRY_HARDER to true)).text
+            }.getOrNull()
+            runOnUiThread { if (text != null) fromText(text.trim()) else alert("QR پیدا نشد", "تصویر واضح‌تری انتخاب کنید") }
+        }
     }
     private fun import(t: String) {
         val found = readLinks(t).distinctBy { serverKey(it) }
@@ -340,45 +368,13 @@ class MainActivity : Activity() {
             }
         } }
     }
-    // شمارهٔ آخرین تلاش؛ با قطع یا اتصال تازه، نتیجهٔ تلاش قبلی نادیده گرفته می‌شود
-    @Volatile private var attempt = 0
+    // اتصال بدون تست: پینگ ناموفق یا سرور کند جلوی وصل شدن را نمی‌گیرد
     private fun connect() {
         val i = VpnService.prepare(this)
         if (i != null) return startActivityForResult(i, 1)
         val l = selected ?: return
-        val a = ++attempt
-        testing = false
         busy = CONNECTING; error = ""; push()
-        if ((pings[l] ?: -1L) >= 0) return start(l)
-        testing = true
-        // انتخاب هوشمند: اگر سرور انتخابی جواب نداد، تا سه سرور سریعِ دیگر امتحان می‌شوند
-        val others = if (!prefs.getBoolean("smart", true)) emptyList() else
-            links.filter { it != l && (pings[it] ?: -1L) >= 0 }.sortedBy { pings[it] }.take(3)
-        thread {
-            val failed = ArrayList<String>()
-            var won: Pair<String, Long>? = null
-            var why: Throwable? = null
-            for (c in listOf(l) + others) {
-                if (a != attempt) return@thread
-                val r = runCatching { measure(c) }
-                val ms = r.getOrDefault(-1L)
-                if (ms >= 0) { won = c to ms; break }
-                failed.add(c); why = r.exceptionOrNull()
-            }
-            runOnUiThread {
-                if (a != attempt) return@runOnUiThread
-                testing = false
-                failed.forEach { pings[it] = -1L }
-                val w = won ?: return@runOnUiThread fail((if (others.isEmpty()) "سرور پاسخ نداد:\n" else "${failed.size} سرور امتحان شد و هیچ‌کدام پاسخ نداد:\n") + friendly(why))
-                pings[w.first] = w.second
-                if (w.first != l) {
-                    selected = w.first; prefs.edit().putString("sel", w.first).apply()
-                    toast("سرور انتخابی پاسخ نداد؛ اتصال به ${nameOf(w.first)}")
-                    push()
-                }
-                start(w.first)
-            }
-        }
+        start(l)
     }
     private fun best() {
         val l = links.filter { (pings[it] ?: -1L) >= 0 }.minByOrNull { pings.getValue(it) }
@@ -396,6 +392,12 @@ class MainActivity : Activity() {
     }
     private fun reconnect() { if (Vpn.active != null) connect() }
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
+        if (req == IntentIntegrator.REQUEST_CODE) {
+            val text = IntentIntegrator.parseActivityResult(req, res, data)?.contents
+            if (text != null) fromText(text.trim())
+            else if (data?.hasExtra("MISSING_CAMERA_PERMISSION") == true) alert("دسترسی دوربین لازم است", "مجوز دوربین را بدهید یا QR را از تصویر بخوانید")
+            return
+        }
         if (res != RESULT_OK) {
             if (req == 1) fail("برای اتصال باید مجوز VPN را تأیید کنید")
             return
@@ -403,6 +405,7 @@ class MainActivity : Activity() {
         if (req == 1) return connect()
         val uri = data?.data ?: return
         if (req == 4) return writeExport(uri)
+        if (req == 5) return readQrImage(uri)
         thread {
             val text = runCatching {
                 contentResolver.openInputStream(uri)!!.bufferedReader().use { r ->
@@ -419,7 +422,7 @@ class MainActivity : Activity() {
         val i = Intent(this, Vpn::class.java).putExtra("link", link)
         runCatching { startService(i) }.onFailure { Vpn.pending = false; fail("سرویس اجرا نشد") }
     }
-    private fun stop() { attempt++; testing = false; runCatching { startService(Intent(this, Vpn::class.java).setAction(Vpn.STOP)) } }
+    private fun stop() { runCatching { startService(Intent(this, Vpn::class.java).setAction(Vpn.STOP)) } }
 
     private companion object { const val CONNECTING = "در حال اتصال"; const val PROBE_URL = "https://www.gstatic.com/generate_204" }
 }
