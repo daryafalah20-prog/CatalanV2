@@ -346,7 +346,7 @@ const p0=paint;paint=function(){
 (()=>{let sig;const up=update;update=s=>{const k=JSON.stringify([s.on,s.phase,s.busy,s.err,view,s.list.map(x=>[x.id,x.name,x.sel,x.code,x.fa,x.g]),s.ir,s.boot]);
  if(k==sig&&!s.busy&&!s.err){const E=m.querySelectorAll('.side .list>.card .ms');
   if(view!='home'){S=s;return}
-  if(E.length==s.list.length){s.list.forEach((x,i)=>{if(x.ms==S.list[i].ms)return;E[i].className='ms '+(x.ms>=0?'ok':x.ms==-2?'':'no')+(x.ms==-2?'':' pop');E[i].innerHTML=x.ms==-2?I('more',18):x.ms<0?'قطع':x.ms+' ms'});S=s;return}}
+  if(E.length==s.list.length){s.list.forEach((x,i)=>{if(x.ms==S.list[i].ms)return;E[i].className='ms '+(x.ms>=0?'ok':x.ms==-2?'':'no')+(x.ms==-2?'':' pop');E[i].innerHTML=x.ms==-2?I('more',18):x.ms<0?'بی‌پاسخ':x.ms+' ms'});S=s;return}}
  sig=k;up(s)}})();
 </script>
 <style>

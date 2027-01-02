@@ -5,7 +5,6 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
-import com.google.zxing.integration.android.IntentIntegrator
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -44,6 +43,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        watchCrashes()
         links = prefs.getString("links", "")!!.lines().filter { it.isNotBlank() }
         selected = prefs.getString("sel", null)?.takeIf { it in links } ?: links.firstOrNull()
         Libv2ray.initCoreEnv(filesDir.absolutePath, "")
@@ -60,6 +60,33 @@ class MainActivity : Activity() {
         setContentView(web)
         // اجازهٔ نمایش اعلان سرعت (اندروید ۱۳ به بالا)
         if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 3)
+    }
+    private fun openScanner() {
+        runCatching { startActivityForResult(Intent(this, ScanActivity::class.java), 7) }
+            .onFailure { alert("اسکنر باز نشد", "از گزینهٔ «خواندن QR از تصویر» استفاده کنید\u0001${it}") }
+    }
+    override fun onRequestPermissionsResult(req: Int, perms: Array<out String>, res: IntArray) {
+        super.onRequestPermissionsResult(req, perms, res)
+        if (req != 6) return
+        if (res.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) openScanner()
+        else alert("دوربین اجازه ندارد", "برای اسکن، مجوز دوربین را از تنظیمات گوشی بدهید یا QR را از تصویر بخوانید")
+    }
+    // متن آخرین بسته‌شدن ناگهانی نگه داشته می‌شود تا بعد از باز شدن دوباره دیده شود
+    private fun watchCrashes() {
+        if (crashWatched) return
+        crashWatched = true
+        val store = applicationContext.getSharedPreferences("s", MODE_PRIVATE)
+        val next = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching { (applicationContext.getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("crash", e.stackTraceToString().take(3000))) }
+            runCatching { store.edit().putString("crash", e.stackTraceToString().take(3000)).commit() }
+            next?.uncaughtException(t, e)
+        }
+    }
+    private fun showCrash() {
+        val c = prefs.getString("crash", null) ?: return
+        prefs.edit().remove("crash").apply()
+        alert("برنامه دفعهٔ قبل ناگهان بسته شد", "متن جزئیات فنی را کپی و ارسال کنید\u0001$c")
     }
     private fun systemDark() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     // تغییر تم گوشی بدون ساختن دوبارهٔ صفحه اعمال می‌شود
@@ -100,7 +127,7 @@ class MainActivity : Activity() {
         private fun ui(f: () -> Unit) = runOnUiThread { f() }
         @JavascriptInterface fun speed() = ui { Speed.start(Vpn.active != null) { o -> runOnUiThread { if (shown) web.evaluateJavascript("sp($o)", null) } } }
         @JavascriptInterface fun speedStop() = Speed.stop()
-        @JavascriptInterface fun ready() = ui { push(); auto() }
+        @JavascriptInterface fun ready() = ui { push(); auto(); showCrash() }
         @JavascriptInterface fun world() = assets.open("world50.json").bufferedReader().readText()
         @JavascriptInterface fun select(id: String) = ui {
             val l = byId(id) ?: return@ui
@@ -149,8 +176,9 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun system() = ui { startActivity(Intent("android.settings.VPN_SETTINGS")) }
         @JavascriptInterface fun scan() = ui {
-            IntentIntegrator(this@MainActivity).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
-                .setPrompt("کد QR سرور یا اشتراک را داخل کادر بگیرید").setBeepEnabled(false).setOrientationLocked(false).initiateScan()
+            // مجوز دوربین فقط همین‌جا و با زدن دکمهٔ اسکن خواسته می‌شود
+            if (checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) openScanner()
+            else requestPermissions(arrayOf(android.Manifest.permission.CAMERA), 6)
         }
         @JavascriptInterface fun qrImage() = ui { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 5) }
         @JavascriptInterface fun file() = ui { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 2) }
@@ -352,7 +380,20 @@ class MainActivity : Activity() {
         prefs.edit().putString("links", links.joinToString("\n")).putString("sel", selected).apply()
         push()
     }
-    private fun measure(l: String) = Libv2ray.measureOutboundDelay(config(parse(l), false), PROBE_URL)
+    // پینگ آسان‌گیر: سرور کند یا شبکهٔ ناپایدار سه فرصت دارد، هر بار با یک آدرس دیگر
+    private fun measure(l: String, stale: () -> Boolean = { false }): Long {
+        val json = config(parse(l), false)
+        var why: Throwable? = null
+        for (url in PROBE_URLS) {
+            if (stale()) break
+            val r = runCatching { Libv2ray.measureOutboundDelay(json, url) }
+            val ms = r.getOrDefault(-1L)
+            if (ms >= 0) return ms
+            why = r.exceptionOrNull() ?: why
+        }
+        why?.let { throw it }
+        return -1L
+    }
     // بعد از تمام شدن همهٔ پینگ‌ها: کمترین پینگ بالا، قطع‌ها پایین
     private fun ping() {
         if (isDestroyed) return
@@ -360,7 +401,7 @@ class MainActivity : Activity() {
         jobs.forEach { it.cancel(false) }
         var left = links.size
         jobs = links.map { l -> pool.submit {
-            val ms = runCatching { measure(l) }.getOrDefault(-1L)
+            val ms = runCatching { measure(l) { r != round } }.getOrDefault(-1L)
             runOnUiThread {
                 if (r != round || isDestroyed) return@runOnUiThread
                 pings[l] = ms
@@ -392,10 +433,9 @@ class MainActivity : Activity() {
     }
     private fun reconnect() { if (Vpn.active != null) connect() }
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
-        if (req == IntentIntegrator.REQUEST_CODE) {
-            val text = IntentIntegrator.parseActivityResult(req, res, data)?.contents
-            if (text != null) fromText(text.trim())
-            else if (data?.hasExtra("MISSING_CAMERA_PERMISSION") == true) alert("دسترسی دوربین لازم است", "مجوز دوربین را بدهید یا QR را از تصویر بخوانید")
+        if (req == 7) {
+            data?.getStringExtra("qr")?.let { fromText(it.trim()) }
+            data?.getStringExtra("err")?.let { alert("دوربین باز نشد", "برنامه‌های دیگرِ دوربین را ببندید و دوباره تلاش کنید\u0001$it") }
             return
         }
         if (res != RESULT_OK) {
@@ -424,5 +464,5 @@ class MainActivity : Activity() {
     }
     private fun stop() { runCatching { startService(Intent(this, Vpn::class.java).setAction(Vpn.STOP)) } }
 
-    private companion object { const val CONNECTING = "در حال اتصال"; const val PROBE_URL = "https://www.gstatic.com/generate_204" }
+    private companion object { var crashWatched = false; const val CONNECTING = "در حال اتصال"; val PROBE_URLS = listOf("https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", "https://www.google.com/generate_204") }
 }
